@@ -1,0 +1,173 @@
+<div class="analytics-container">
+  @if (isLoading()) {
+    <div class="loading-state">
+      <svg class="loading-spinner" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2V6M12 18V22M4.93 4.93L7.76 7.76M16.24 16.24L19.07 19.07M2 12H6M18 12H22M4.93 19.07L7.76 16.24M16.24 7.76L19.07 4.93" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Loading analytics...
+    </div>
+  } @else if (errorMessage()) {
+    <div class="error-state">
+      <svg class="error-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 8V12M12 16H12.01M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h3>Error Loading Analytics</h3>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  } @else if (url()) {
+    <div class="analytics-header">
+      <div class="url-info">
+        <h2>Analytics for {{ url()?.shortCode }}</h2>
+        <div class="url-details">
+          <div class="url-item">
+            <span class="label">Original URL:</span>
+            <a [href]="url()?.originalUrl" target="_blank" class="url-link">
+              {{ url()?.originalUrl }}
+            </a>
+          </div>
+          <div class="url-item">
+            <span class="label">Short URL:</span>
+            <span class="short-url">{{ url()?.shortUrl }}</span>
+          </div>
+          <div class="url-item">
+            <span class="label">Created:</span>
+            <span class="date">{{ formatDate(url()?.createdAt || '') }}</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="time-range-selector">
+        <label>Time Range:</label>
+        <select [(ngModel)]="selectedTimeRange" (change)="onTimeRangeChange(selectedTimeRange())" class="time-select">
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+          <option value="90d">Last 90 days</option>
+          <option value="1y">Last year</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="analytics-grid">
+      <!-- Overview Cards -->
+      <div class="overview-cards">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ formatNumber(getTotalClicks()) }}</div>
+            <div class="stat-label">Total Clicks</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 3V21H21M7 16L10 13L14 17L21 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ formatNumber(getAverageClicksPerDay()) }}</div>
+            <div class="stat-label">Avg. Clicks/Day</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 10C21 17 12 23 12 23S3 17 3 10C3 7.61305 3.94821 5.32387 5.63604 3.63604C7.32387 1.94821 9.61305 1 12 1C14.3869 1 16.6761 1.94821 18.3639 3.63604C20.0518 5.32387 21 7.61305 21 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 13C13.6569 13 15 11.6569 15 10C15 8.34315 13.6569 7 12 7C10.3431 7 9 8.34315 9 10C9 11.6569 10.3431 13 12 13Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ getTopCountry() }}</div>
+            <div class="stat-label">Top Country</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 13C10 13.5523 10.4477 14 11 14H13C13.5523 14 14 13.5523 14 13V11C14 10.4477 13.5523 10 13 10H11C10.4477 10 10 10.4477 10 11V13Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ getTopReferrer() }}</div>
+            <div class="stat-label">Top Referrer</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="charts-section">
+        <div class="chart-card">
+          <h3>Clicks Over Time</h3>
+          <div class="chart-container">
+            @if (getClicksByDate().length > 0) {
+              <div class="clicks-chart">
+                @for (item of getClicksByDate(); track item.date) {
+                  <div class="chart-bar">
+                    <div class="bar" [style.height.%]="getBarHeight(item.clicks)"></div>
+                    <div class="bar-label">{{ formatDate(item.date) }}</div>
+                    <div class="bar-value">{{ item.clicks }}</div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="no-data">No click data available for the selected time range</div>
+            }
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h3>Top Countries</h3>
+          <div class="chart-container">
+            @if (getClicksByCountry().length > 0) {
+              <div class="countries-list">
+                @for (country of getClicksByCountry(); track country.country) {
+                  <div class="country-item">
+                    <div class="country-info">
+                      <span class="country-name">{{ country.country }}</span>
+                      <span class="country-clicks">{{ formatNumber(country.clicks) }} clicks</span>
+                    </div>
+                    <div class="country-bar">
+                      <div class="country-bar-fill" [style.width.%]="getCountryBarWidth(country.clicks)"></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="no-data">No country data available</div>
+            }
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h3>Top Referrers</h3>
+          <div class="chart-container">
+            @if (getClicksByReferrer().length > 0) {
+              <div class="referrers-list">
+                @for (referrer of getClicksByReferrer(); track referrer.referrer) {
+                  <div class="referrer-item">
+                    <div class="referrer-info">
+                      <span class="referrer-name">{{ referrer.referrer }}</span>
+                      <span class="referrer-clicks">{{ formatNumber(referrer.clicks) }} clicks</span>
+                    </div>
+                    <div class="referrer-bar">
+                      <div class="referrer-bar-fill" [style.width.%]="getReferrerBarWidth(referrer.clicks)"></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="no-data">No referrer data available</div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
