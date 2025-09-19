@@ -1,0 +1,172 @@
+<div class="url-shortener-container">
+  <div class="header">
+    <h2>URL Shortener</h2>
+    <p>Create short, memorable links for your URLs</p>
+  </div>
+
+  @if (createdUrl()) {
+    <div class="success-card">
+      <div class="success-header">
+        <svg class="success-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Short URL Created!</h3>
+      </div>
+      
+      <div class="url-result">
+        <div class="url-display">
+          <label>Original URL:</label>
+          <div class="url-text">{{ createdUrl()?.originalUrl }}</div>
+        </div>
+        
+        <div class="url-display">
+          <label>Short URL:</label>
+          <div class="short-url-container">
+            <input 
+              type="text" 
+              [value]="createdUrl()?.shortUrl" 
+              readonly 
+              class="short-url-input"
+              #shortUrlInput
+            >
+            <button 
+              type="button" 
+              class="copy-btn"
+              (click)="copyToClipboard(createdUrl()?.shortUrl || '')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 4H18C19.1046 4 20 4.89543 20 6V18C20 19.1046 19.1046 20 18 20H6C4.89543 20 4 19.1046 4 18V6C4 4.89543 4.89543 4 6 4H8M16 4C16 2.89543 15.1046 2 14 2H10C8.89543 2 8 2.89543 8 4M16 4C16 5.10457 15.1046 6 14 6H10C8.89543 6 8 5.10457 8 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Copy
+            </button>
+          </div>
+        </div>
+        
+        <div class="url-stats">
+          <div class="stat">
+            <span class="stat-label">Clicks:</span>
+            <span class="stat-value">{{ createdUrl()?.clickCount || 0 }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Created:</span>
+            <span class="stat-value">{{ createdUrl()?.createdAt | date:'short' }}</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="action-buttons">
+        <button type="button" class="btn btn-secondary" (click)="createAnother()">
+          Create Another
+        </button>
+        <button type="button" class="btn btn-primary" (click)="copyToClipboard(createdUrl()?.shortUrl || '')">
+          Copy Short URL
+        </button>
+      </div>
+    </div>
+  } @else {
+    <form (ngSubmit)="onSubmit()" class="url-form">
+      <div class="form-group">
+        <label for="originalUrl">Enter your URL *</label>
+        <input
+          type="url"
+          id="originalUrl"
+          [(ngModel)]="originalUrl"
+          name="originalUrl"
+          placeholder="https://example.com"
+          class="form-input"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <button 
+          type="button" 
+          class="advanced-toggle"
+          (click)="toggleAdvancedOptions()"
+        >
+          <svg class="toggle-icon" [class.rotated]="showAdvancedOptions()" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Advanced Options
+        </button>
+      </div>
+
+      @if (showAdvancedOptions()) {
+        <div class="advanced-options">
+          <div class="form-group">
+            <label for="customAlias">Custom Alias (optional)</label>
+            <input
+              type="text"
+              id="customAlias"
+              [(ngModel)]="customAlias"
+              name="customAlias"
+              placeholder="my-custom-link"
+              class="form-input"
+            >
+            <small class="form-help">Leave empty for auto-generated short code</small>
+          </div>
+
+          <div class="form-group">
+            <label for="expirationDate">Expiration Date (optional)</label>
+            <input
+              type="datetime-local"
+              id="expirationDate"
+              [(ngModel)]="expirationDate"
+              name="expirationDate"
+              class="form-input"
+            >
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                [(ngModel)]="isActive"
+                name="isActive"
+                class="checkbox-input"
+              >
+              <span class="checkbox-custom"></span>
+              Active (URL is accessible)
+            </label>
+          </div>
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <div class="error-message">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 8V12M12 16H12.01M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          {{ errorMessage() }}
+        </div>
+      }
+
+      @if (successMessage()) {
+        <div class="success-message">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          {{ successMessage() }}
+        </div>
+      }
+
+      <button 
+        type="submit" 
+        class="btn btn-primary submit-btn"
+        [disabled]="isLoading()"
+      >
+        @if (isLoading()) {
+          <svg class="loading-spinner" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2V6M12 18V22M4.93 4.93L7.76 7.76M16.24 16.24L19.07 19.07M2 12H6M18 12H22M4.93 19.07L7.76 16.24M16.24 7.76L19.07 4.93" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Creating...
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 3L4 14H12L11 21L20 10H12L13 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Shorten URL
+        }
+      </button>
+    </form>
+  }
+</div>
